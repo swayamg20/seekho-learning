@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seekho Revision Coach</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #fff; color: #111827; font-size: 14px; line-height: 1.6; }
+
+  .container { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 20px; font-weight: 600; }
+  .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 8px; }
+  .page-header { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 24px; }
+
+  section { border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 20px; background: #fff; }
+  section.disabled { opacity: 0.45; pointer-events: none; }
+  .sec-head { padding: 10px 16px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; }
+  .sec-head h2 { font-size: 14px; font-weight: 600; }
+  .sec-head .desc { font-size: 12px; color: #6b7280; margin-left: auto; }
+  .badge { width: 22px; height: 22px; border-radius: 50%; background: #e5e7eb; color: #6b7280; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .badge.on { background: #2563eb; color: #fff; }
+  .badge.done { background: #16a34a; color: #fff; }
+  .sec-body { padding: 16px; }
+  .sec-body .note { font-size: 13px; color: #9ca3af; font-style: italic; }
+
+  .btn { padding: 7px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-gray { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  input, select, textarea { border: 1px solid #d1d5db; border-radius: 4px; padding: 7px 12px; font-size: 14px; width: 100%; font-family: inherit; outline: none; background: #fff; color: #111827; }
+  input:focus, select:focus, textarea:focus { border-color: #2563eb; }
+  label { font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; display: block; }
+  .field { margin-bottom: 12px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row > * { flex: 1; }
+  .row .btn { flex: none; }
+
+  .status-line { font-size: 13px; padding: 8px 0; color: #16a34a; font-weight: 500; }
+  .status-line.pending { color: #6b7280; }
+
+  .recap-item { border-left: 3px solid #2563eb; padding: 6px 12px; margin-bottom: 8px; font-size: 14px; background: #f9fafb; }
+
+  .quiz-block { border: 1px solid #e5e7eb; border-radius: 4px; padding: 14px; margin-bottom: 12px; }
+  .quiz-block .q-label { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+  .quiz-block p { margin-bottom: 10px; }
+  .q-opts label { display: block; padding: 7px 12px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 6px; cursor: pointer; font-size: 14px; }
+  .q-opts label:hover { border-color: #93c5fd; }
+  .q-opts input[type=radio] { margin-right: 8px; accent-color: #2563eb; }
+  .q-opts label.correct { border-color: #16a34a; background: #f0fdf4; }
+  .q-opts label.wrong { border-color: #dc2626; background: #fef2f2; }
+
+  .result { padding: 10px 14px; border-radius: 4px; margin-top: 8px; font-size: 13px; }
+  .result.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .result.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { text-align: center; padding: 12px 8px; border: 1px solid #e5e7eb; border-radius: 4px; }
+  .stat-val { font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .m-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+  .m-row:last-child { border-bottom: none; }
+  .m-name { flex: 1; }
+  .m-bar { width: 100px; height: 7px; background: #f3f4f6; border-radius: 3px; overflow: hidden; }
+  .m-fill { height: 100%; border-radius: 3px; }
+  .m-pct { min-width: 40px; text-align: right; font-weight: 600; }
+
+  .sub-section { margin-bottom: 20px; }
+  .sub-section h3 { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #f3f4f6; }
+
+  .rec-box { border: 1px solid #2563eb; border-radius: 4px; padding: 16px; }
+  .rec-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .rec-reason { font-size: 13px; color: #6b7280; margin-bottom: 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 8px 10px; background: #f9fafb; border-bottom: 2px solid #e5e7eb; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; font-weight: 600; }
+  td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+
+  .toast-box { position: fixed; bottom: 16px; right: 16px; z-index: 1000; }
+  .toast { padding: 8px 16px; border-radius: 4px; margin-top: 6px; font-size: 13px; color: #fff; }
+  .toast-success { background: #111827; }
+  .toast-error { background: #dc2626; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading { display: flex; align-items: center; gap: 8px; color: #6b7280; padding: 10px 0; font-size: 13px; }
+
+  @media (max-width: 500px) { .stats { grid-template-columns: repeat(2, 1fr); } .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="page-header">
+    <h1>Seekho Revision Coach</h1>
+    <p class="subtitle">Watch a video, get a recap, take a quiz, track your mastery</p>
+  </div>
+
+  <!-- Step 1 -->
+  <section id="s1">
+    <div class="sec-head">
+      <span class="badge on" id="b1">1</span>
+      <h2>Setup</h2>
+      <span class="desc" id="s1-status"></span>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Your name</label>
+        <div class="row">
+          <select id="learnerSelect"><option value="">Pick existing</option></select>
+          <input id="newName" placeholder="or type a new name" style="flex:1.5">
+          <button class="btn btn-blue" onclick="setupLearner()">Go</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Video library</label>
+        <div id="vidStatus" class="status-line pending">Loading...</div>
+        <button class="btn btn-blue" id="processBtn" onclick="processVideos()" style="margin-top:6px">Process All Videos</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section id="s2" class="disabled">
+    <div class="sec-head">
+      <span class="badge" id="b2">2</span>
+      <h2>Start a Session</h2>
+      <span class="desc" id="s2-status">Pick a video, then get your personalized recap and quiz</span>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>Video</label>
+        <div class="row">
+          <select id="videoSelect"><option value="">Select a video</option></select>
+          <button class="btn btn-blue" onclick="startSession()">Start</button>
+        </div>
+      </div>
+      <div id="recapArea"></div>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section id="s3" class="disabled">
+    <div class="sec-head">
+      <span class="badge" id="b3">3</span>
+      <h2>Quiz</h2>
+      <span class="desc" id="s3-status">Answer to build mastery</span>
+    </div>
+    <div class="sec-body">
+      <div id="quizArea"><p class="note">Complete step 2 to get quiz questions.</p></div>
+    </div>
+  </section>
+
+  <!-- Step 4 -->
+  <section id="s4" class="disabled">
+    <div class="sec-head">
+      <span class="badge" id="b4">4</span>
+      <h2>Your Dashboard</h2>
+      <span class="desc" id="s4-status">Mastery, recalls, and recommendations</span>
+    </div>
+    <div class="sec-body">
+      <div class="sub-section" id="masteryArea"></div>
+      <div class="sub-section" id="recallArea"></div>
+      <div class="sub-section" id="recommendArea"></div>
+      <div class="sub-section" id="comparisonArea"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast-box" id="toasts"></div>
+
+<script>
+let learner = null, quiz = [], processed = false, quizAnswered = 0;
+
+function toast(m, t='success') { const e=document.createElement('div'); e.className=`toast toast-${t}`; e.textContent=m; document.getElementById('toasts').appendChild(e); setTimeout(()=>e.remove(),3500); }
+async function api(p, o={}) { const r=await fetch(p,{headers:{'Content-Type':'application/json'},...o}); if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Request failed')} return r.json(); }
+function loading(el,m='Loading...'){el.innerHTML=`<div class="loading"><span class="spinner"></span>${m}</div>`;}
+
+function unlock(n){document.getElementById(`s${n}`).classList.remove('disabled');document.getElementById(`b${n}`).classList.add('on');}
+function done(n,txt){document.getElementById(`b${n}`).className='badge done';document.getElementById(`s${n}-status`).textContent=txt;}
+
+// -- Init --
+async function init(){
+  try{const ls=await api('/api/learners');const s=document.getElementById('learnerSelect');s.innerHTML='<option value="">Pick existing</option>';ls.forEach(l=>s.innerHTML+=`<option value="${l.id}">${l.name}</option>`);}catch(e){}
+  try{
+    const vs=await api('/api/videos');const p=vs.filter(v=>v.processed).length;const t=vs.length;
+    processed=p===t&&t>0;
+    document.getElementById('vidStatus').textContent=processed?`${t} videos ready`:`${p}/${t} processed`;
+    document.getElementById('vidStatus').className=processed?'status-line':'status-line pending';
+    if(processed){document.getElementById('processBtn').textContent='Done';document.getElementById('processBtn').disabled=true;}
+  }catch(e){}
+}
+
+async function setupLearner(){
+  const sel=document.getElementById('learnerSelect'),name=document.getElementById('newName').value.trim();
+  if(sel.value){learner={id:parseInt(sel.value),name:sel.options[sel.selectedIndex].text};}
+  else if(name){try{const l=await api('/api/learners',{method:'POST',body:JSON.stringify({name})});learner=l;document.getElementById('newName').value='';const o=document.createElement('option');o.value=l.id;o.textContent=l.name;sel.appendChild(o);sel.value=l.id;}catch(e){return toast(e.message,'error');}}
+  else return toast('Enter a name or pick an existing one','error');
+  toast(`Welcome, ${learner.name}`);
+  if(processed){done(1,learner.name);unlock(2);populateVideos();document.getElementById('s2').scrollIntoView({behavior:'smooth',block:'start'});}
+  else{done(1,learner.name+' — now process videos');toast('Click "Process All Videos" first','error');}
+}
+
+async function processVideos(){
+  const b=document.getElementById('processBtn');b.disabled=true;b.textContent='Processing...';
+  try{await api('/api/videos/process-all',{method:'POST'});processed=true;b.textContent='Done';document.getElementById('vidStatus').textContent='6 videos ready';document.getElementById('vidStatus').className='status-line';toast('Videos processed');if(learner){done(1,learner.name);unlock(2);populateVideos();}}
+  catch(e){toast(e.message,'error');b.disabled=false;b.textContent='Process All Videos';}
+}
+
+function populateVideos(){
+  api('/api/videos').then(vs=>{const s=document.getElementById('videoSelect');s.innerHTML='<option value="">Select a video</option>';vs.filter(v=>v.processed).forEach(v=>s.innerHTML+=`<option value="${v.id}">${v.title} (${v.difficulty})</option>`);});
+}
+
+// -- Session --
+async function startSession(){
+  if(!learner)return toast('Set up your name first','error');
+  const vid=document.getElementById('videoSelect').value;
+  if(!vid)return toast('Pick a video','error');
+  const area=document.getElementById('recapArea');loading(area,'Generating recap and quiz...');
+  try{
+    const r=await api('/api/session/start',{method:'POST',body:JSON.stringify({learner_id:learner.id,video_id:parseInt(vid),completion_pct:1.0})});
+    area.innerHTML='<h3 style="font-size:13px;font-weight:600;margin-bottom:8px;">Your recap for "'+r.video_title+'"</h3>'+r.recap.bullets.map(b=>`<div class="recap-item">${b}</div>`).join('');
+    quiz=r.quiz;quizAnswered=0;renderQuiz();
+    done(2,r.video_title);unlock(3);
+    document.getElementById('s3').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){toast(e.message,'error');area.innerHTML='';}
+}
+
+// -- Quiz --
+function renderQuiz(){
+  const a=document.getElementById('quizArea');
+  if(!quiz.length){a.innerHTML='<p class="note">No questions available.</p>';return;}
+  a.innerHTML=quiz.map((q,i)=>{
+    const lvl=q.difficulty_level===1?'MCQ':q.difficulty_level===2?'Short answer':'Scenario';
+    let inp='';
+    if(q.options&&q.options.length){inp=`<div class="q-opts" id="opts-${i}">${q.options.map((o,j)=>`<label id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${String.fromCharCode(65+j)}">${String.fromCharCode(65+j)}. ${o}</label>`).join('')}</div>`;}
+    else{inp=`<textarea id="ans-${i}" rows="2" placeholder="Type your answer"></textarea>`;}
+    return `<div class="quiz-block" id="qq-${i}"><div class="q-label">${q.concept_name} &middot; ${lvl}</div><p>${q.question}</p>${inp}<button class="btn btn-green" style="margin-top:8px" id="sub-${i}" onclick="submitQuiz(${i})">Submit</button><div id="res-${i}"></div></div>`;
+  }).join('');
+}
+
+async function submitQuiz(i){
+  const q=quiz[i];let ans='';
+  if(q.options&&q.options.length){const r=document.querySelector(`input[name="q${i}"]:checked`);if(!r)return toast('Pick an option','error');ans=r.value;}
+  else{ans=document.getElementById(`ans-${i}`).value.trim();if(!ans)return toast('Type an answer','error');}
+  const b=document.getElementById(`sub-${i}`);b.disabled=true;b.textContent='Checking...';
+  try{
+    const r=await api('/api/quiz/answer',{method:'POST',body:JSON.stringify({quiz_attempt_id:q.quiz_attempt_id,learner_answer:ans})});
+    document.getElementById(`res-${i}`).innerHTML=`<div class="result ${r.correct?'ok':'err'}"><strong>${r.correct?'Correct':'Incorrect'}</strong> — ${r.explanation}<br><span style="font-size:12px;color:#6b7280">Mastery: ${(r.updated_mastery*100).toFixed(1)}%</span></div>`;
+    if(q.options){q.options.forEach((_,j)=>{const lbl=document.getElementById(`opt-${i}-${j}`);const radio=lbl.querySelector('input');if(radio.checked)lbl.classList.add(r.correct?'correct':'wrong');radio.disabled=true;});}
+    b.style.display='none';
+    quizAnswered++;
+    // Unlock dashboard only after all questions are answered
+    if(quizAnswered>=quiz.length){done(3,`${quizAnswered}/${quiz.length} answered`);unlock(4);loadDashboard();}
+  }catch(e){toast(e.message,'error');b.disabled=false;b.textContent='Submit';}
+}
+
+// -- Dashboard --
+async function loadDashboard(){
+  if(!learner)return;
+  // Mastery — 3 simple stats + weakest 5 concepts only
+  const ma=document.getElementById('masteryArea');loading(ma);
+  try{
+    const m=await api(`/api/metrics/${learner.id}`);
+    let h=`<h3>Your Progress</h3><div class="stats"><div class="stat"><div class="stat-val">${(m.average_mastery*100).toFixed(0)}%</div><div class="stat-lbl">Mastery</div></div><div class="stat"><div class="stat-val">${(m.quiz_accuracy*100).toFixed(0)}%</div><div class="stat-lbl">Quiz Accuracy</div></div><div class="stat"><div class="stat-val">${m.total_videos_watched}</div><div class="stat-lbl">Videos Watched</div></div></div>`;
+    if(m.mastery_snapshots.length){const weak=[...m.mastery_snapshots].sort((a,b)=>a.effective_score-b.effective_score).slice(0,5);if(weak.length){h+='<p style="font-size:12px;color:#6b7280;margin-bottom:8px">Weakest concepts — focus here next:</p>';h+=weak.map(s=>{const p=(s.effective_score*100).toFixed(0);const c=s.effective_score>=0.7?'#16a34a':s.effective_score>=0.4?'#d97706':'#dc2626';return`<div class="m-row"><div class="m-name">${s.concept_name}</div><div class="m-bar"><div class="m-fill" style="width:${Math.max(parseFloat(p),3)}%;background:${c}"></div></div><div class="m-pct" style="color:${c}">${p}%</div></div>`;}).join('');}}
+    ma.innerHTML=h;
+  }catch(e){ma.innerHTML='';}
+
+  // Recalls
+  const ra=document.getElementById('recallArea');
+  try{
+    const r=await api(`/api/recall/${learner.id}`);
+    if(!r.due_recalls.length){ra.innerHTML='<h3>Due Recalls</h3><p style="color:#6b7280;font-size:13px">Nothing due right now. Check back later.</p>';}
+    else{ra.innerHTML='<h3>Due Recalls</h3><p style="font-size:12px;color:#6b7280;margin-bottom:8px">Quick checks to help you retain what you learned:</p>'+r.due_recalls.map((q,i)=>`<div class="quiz-block"><div class="q-label">${q.concept_name}</div><p>${q.question}</p><textarea id="ra-${i}" rows="2" placeholder="What do you remember?"></textarea><button class="btn btn-green" style="margin-top:8px" id="rs-${i}" onclick="submitRecall(${i},${q.recall_id})">Submit</button><div id="rr-${i}"></div></div>`).join('');}
+  }catch(e){ra.innerHTML='';}
+
+  // Recommendation
+  const rc=document.getElementById('recommendArea');
+  try{
+    const r=await api(`/api/recommend/${learner.id}`);
+    if(r.message){rc.innerHTML=`<h3>What to Watch Next</h3><p style="color:#6b7280;font-size:13px">${r.message}</p>`;}
+    else{rc.innerHTML=`<h3>What to Watch Next</h3><div class="rec-box"><div class="rec-title">${r.title}</div><div class="rec-reason">${r.reason}</div></div>`;}
+  }catch(e){rc.innerHTML='';}
+
+  // Comparison — only show with 2+ learners
+  const cc=document.getElementById('comparisonArea');
+  try{
+    const d=await api('/api/metrics/comparison');
+    if(d.learners.length>1){let t='<h3>Leaderboard</h3><table><thead><tr><th>Learner</th><th>Mastery</th><th>Quiz Accuracy</th></tr></thead><tbody>';d.learners.sort((a,b)=>b.average_mastery-a.average_mastery).forEach(l=>{t+=`<tr><td>${l.learner_name}</td><td>${(l.average_mastery*100).toFixed(0)}%</td><td>${(l.quiz_accuracy*100).toFixed(0)}%</td></tr>`;});t+='</tbody></table>';cc.innerHTML=t;}
+  }catch(e){}
+
+  done(4,'');
+  document.getElementById('s4').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function submitRecall(i,rid){
+  const ans=document.getElementById(`ra-${i}`).value.trim();if(!ans)return toast('Type an answer','error');
+  const b=document.getElementById(`rs-${i}`);b.disabled=true;b.textContent='Checking...';
+  try{
+    const r=await api('/api/recall/answer',{method:'POST',body:JSON.stringify({recall_id:rid,learner_answer:ans})});
+    document.getElementById(`rr-${i}`).innerHTML=`<div class="result ${r.correct?'ok':'err'}"><strong>${r.correct?'Recalled':'Needs review'}</strong> — ${r.explanation}<br><span style="font-size:12px;color:#6b7280">Mastery: ${(r.updated_mastery*100).toFixed(1)}% &middot; Next recall in ${r.next_recall_hours.toFixed(0)}h</span></div>`;
+    b.style.display='none';
+  }catch(e){toast(e.message,'error');b.disabled=false;b.textContent='Submit';}
+}
+
+init();
+</script>
+</body>
+</html>
