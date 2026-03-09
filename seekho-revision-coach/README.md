@@ -2,6 +2,8 @@
 
 An AI-powered revision for Seekho's video learning platform. It tracks what a learner has watched, generates personalized recaps and quizzes, schedules spaced-repetition recall, and recommends the next video based on mastery gaps.
 
+**[High-Level Design Document](https://claude.ai/public/artifacts/a61a1626-58a9-4472-ad86-fc1d54145b76)**
+
 ## How it works
 
 1. **Video processing** — GPT-5.2 extracts concepts from each video transcript and builds a knowledge map
